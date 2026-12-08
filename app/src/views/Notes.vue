@@ -42,7 +42,6 @@ export default {
         }
         this.empty = false;
         this.abc = await ffBackend.contourToAbc(store.state.lastContour);
-        console.debug(this.abc);
     },
 };
 </script>

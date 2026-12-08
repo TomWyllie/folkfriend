@@ -112,7 +112,7 @@ class FolkFriendWASMWrapper {
                 tuneIndexMetadata["v"];
             analyticsData["newly_installed"] = true;
         } else {
-            console.debug("Found cached tune index");
+            console.info("Found cached tune index");
 
             // Load cached copy
             await this.loadTuneIndex(localTuneIndex);
@@ -135,7 +135,7 @@ class FolkFriendWASMWrapper {
             const remoteVersion = tuneIndexMetadataRemote["v"];
             const localVersion = tuneIndexMetadataLocal["v"];
             const daysSinceUpdate = remoteVersion - localVersion;
-            console.debug(`Tune index was ${daysSinceUpdate} days out of date`);
+            console.info(`Tune index was ${daysSinceUpdate} days out of date`);
 
             // Folkfriend's TuneIndex (at time of writing) updates once a week,
             //  scheduled to update just after the latest data dump on Github
@@ -144,7 +144,7 @@ class FolkFriendWASMWrapper {
             //  lot of bandwidth (which may not be free). Only auto-update if
             //  it's been a while since the last update. A while = 4 weeks.
             if (daysSinceUpdate >= 28) {
-                console.debug("Upgrading tune index");
+                console.info("Upgrading tune index");
                 const downloadedTuneIndex = await this.fetchTuneIndexData();
                 await set("tuneIndex", downloadedTuneIndex);
                 await set("tuneIndexMetadata", tuneIndexMetadataRemote);

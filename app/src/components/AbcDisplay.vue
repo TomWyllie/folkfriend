@@ -123,9 +123,7 @@ export default {
     mounted: async function () {
         const abcJsWrapperDiv = this.$el.childNodes[1];
         const svgDiv = abcJsWrapperDiv.firstChild;
-
         this.abcVisual = ABCJS.renderAbc(svgDiv, this.abcText, { responsive: 'resize' })[0];
-        this.$emit('abcRendered');
     },
     beforeDestroy: function() {
         this.stopPlaying();

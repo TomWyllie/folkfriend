@@ -47,8 +47,7 @@
                         :meter="settingData.meter"
                         :url="`${sourceTheSession}#setting${settingData.setting_id}`"
                         @abcGoFullScreen="abcGoFullScreen"
-                        @abcExitFullScreen="abcExitFullScreen"
-                        @abcRendered="scrollIntoView" />
+                        @abcExitFullScreen="abcExitFullScreen" />
                 </v-expansion-panel-content>
             </v-expansion-panel>
         </v-expansion-panels>
@@ -140,8 +139,6 @@ export default {
         );
         this.name = this.displayableAliases.splice(primaryAliasIndex, 1)[0];
 
-        console.log(this.settings);
-
         // Auto-pop open the matched setting and scroll into view
         if (this.settingID) {
             for (const [i, setting] of this.settings.entries()) {
@@ -156,6 +153,10 @@ export default {
             //  as above.
             this.expandedIndex = [0];
         }
+
+        this.$nextTick(() => {
+            this.scrollIntoView();
+        });
     },
     methods: {
         descriptor: function (setting) {
@@ -170,6 +171,9 @@ export default {
         scrollIntoView: function () {
             // If it's a couple of tunes down then help the user by scrolling
             //  the setting into view.
+            if(this.expandedIndex.length == 0) {
+                return;
+            }
             let expandedIndex = this.expandedIndex[0];
             if (expandedIndex && expandedIndex >= 3) {
                 let panels = this.$refs.expansionPanels;

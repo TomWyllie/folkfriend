@@ -107,7 +107,6 @@ class MicService {
             //  that. Firefox doesn't let you know the sample rate until after
             //  you've connected it up to the audio context.
             let sampleRate = this.audioCtx.sampleRate;
-            console.debug(`Using microphone sample rate ${sampleRate}`);
             await ffBackend.setSampleRate(sampleRate);
         } catch (e) {
             this.finishOpening();
