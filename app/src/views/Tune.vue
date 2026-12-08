@@ -41,8 +41,13 @@
                     </v-icon>
                 </v-expansion-panel-header>
                 <v-expansion-panel-content>
-                    <AbcDisplay :abc="settingData.abc" :mode="settingData.mode" :meter="settingData.meter"
-                        @abcGoFullScreen="abcGoFullScreen" @abcExitFullScreen="abcExitFullScreen"
+                    <AbcDisplay
+                        :abc="settingData.abc"
+                        :mode="settingData.mode"
+                        :meter="settingData.meter"
+                        :url="`${sourceTheSession}#setting${settingData.setting_id}`"
+                        @abcGoFullScreen="abcGoFullScreen"
+                        @abcExitFullScreen="abcExitFullScreen"
                         @abcRendered="scrollIntoView" />
                 </v-expansion-panel-content>
             </v-expansion-panel>

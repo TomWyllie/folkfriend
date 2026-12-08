@@ -26,7 +26,7 @@
                 <v-icon>{{ icons.replay }}</v-icon>
             </v-btn> -->
             <v-btn
-                class="mx-1 px-3 abcControls"
+                class="mx-1 px-3 abcControls abcControlsColour"
                 @click="startPlaying"
             >
                 <v-icon v-if="paused">
@@ -37,23 +37,32 @@
                 </v-icon>
             </v-btn>
             <v-btn
-                class="mx-1 px-3 abcControls"
+                class="mx-1 px-3 abcControls abcControlsColour"
                 @click="stopPlaying"
             >
                 <v-icon>{{ icons.stop }}</v-icon>
             </v-btn>
             <v-btn
-                class="mx-1 px-3 abcControls"
+                class="mx-1 px-3 abcControls abcControlsColour"
                 @click="goFullScreen"
             >
                 <v-icon>{{ icons.fullscreen }}</v-icon>
             </v-btn>
+            <v-btn
+                v-if="url !== null"
+                class="mx-1 px-3 abcControls"
+            >
+                <a class="abcControlsColour" :href="url">
+                    <v-icon>{{ icons.openInNew }}</v-icon>
+                </a>
+            </v-btn>
+
         </v-row>
     </v-card>
 </template>
 
 <script>
-import { mdiArrowExpand, mdiPause, mdiPlay, mdiStop } from '@mdi/js';
+import { mdiArrowExpand, mdiPause, mdiPlay, mdiStop, mdiOpenInNew } from '@mdi/js';
 import store from '@/services/store.js';
 import ABCJS from 'abcjs';
 import eventBus from '@/eventBus'
@@ -75,6 +84,11 @@ export default {
             required: false,
             default: null
         },
+        url: {
+            type: String,
+            required: false,
+            default: null
+        },
     },
     data: function () {
         return {
@@ -88,6 +102,7 @@ export default {
                 pause: mdiPause,
                 play: mdiPlay,
                 stop: mdiStop,
+                openInNew: mdiOpenInNew,
             },
         };
     },
@@ -224,4 +239,9 @@ export default {
 .abcControls {
     min-width: 0 !important;
 }
+
+.abcControlsColour {
+    color: var(--v-accent-darken4);
+}
+
 </style>
