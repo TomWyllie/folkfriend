@@ -23,6 +23,9 @@ Or
 Then
 * ```firebase deploy```
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> master
 ### Customize configuration
 See [Configuration Reference](https://cli.vuejs.org/config/).
