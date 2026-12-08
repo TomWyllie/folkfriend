@@ -44,10 +44,6 @@ export default {
         this.abc = await ffBackend.contourToAbc(store.state.lastContour);
         console.debug(this.abc);
     },
-    beforeRouteLeave: function(to, from, next) {
-        eventBus.$emit('stopSynthPlayback');
-        next();
-    },
 };
 </script>
 

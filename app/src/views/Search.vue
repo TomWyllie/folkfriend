@@ -117,9 +117,6 @@ export default {
                 eventBus.$emit('childViewActivated');
             });
         },
-        placeholderMethod() {
-            console.debug('placeholder action');
-        },
         advancedMode(mode) {
             store.userSettings.advancedMode = mode;
         },

@@ -14,50 +14,49 @@
             <!-- Render ABC sheet music here -->
             <div />
         </div>
-        <v-row
-            wrap
-            justify="center"
-            class="py-2"
-        >
-            <!-- <v-btn
-                class="mx-1 px-3 abcControls"
-                @click="restartPlaying"
-            >
-                <v-icon>{{ icons.replay }}</v-icon>
-            </v-btn> -->
-            <v-btn
-                class="mx-1 px-3 abcControls abcControlsColour"
-                @click="startPlaying"
-            >
-                <v-icon v-if="paused">
-                    {{ icons.play }}
-                </v-icon>
-                <v-icon v-else>
-                    {{ icons.pause }}
-                </v-icon>
-            </v-btn>
-            <v-btn
-                class="mx-1 px-3 abcControls abcControlsColour"
-                @click="stopPlaying"
-            >
-                <v-icon>{{ icons.stop }}</v-icon>
-            </v-btn>
-            <v-btn
-                class="mx-1 px-3 abcControls abcControlsColour"
-                @click="goFullScreen"
-            >
-                <v-icon>{{ icons.fullscreen }}</v-icon>
-            </v-btn>
-            <v-btn
-                v-if="url !== null"
-                class="mx-1 px-3 abcControls"
-            >
-                <a class="abcControlsColour" :href="url">
-                    <v-icon>{{ icons.openInNew }}</v-icon>
-                </a>
-            </v-btn>
 
-        </v-row>
+        <div class="controls-wrapper">
+            <v-row
+                wrap
+                justify="center"
+                class="py-2"
+            >
+                <v-btn
+                    class="mx-1 px-3 abcControls"
+                    @click="playButton"
+                >
+                    <v-icon v-if="paused">
+                        {{ icons.play }}
+                    </v-icon>
+                    <v-icon v-else>
+                        {{ icons.pause }}
+                    </v-icon>
+                </v-btn>
+                <v-btn
+                    class="mx-1 px-3 abcControls"
+                    @click="stopPlaying"
+                >
+                    <v-icon>{{ icons.stop }}</v-icon>
+                </v-btn>
+                <v-btn
+                    class="mx-1 px-3 abcControls"
+                    @click="goFullScreen"
+                >
+                    <v-icon>{{ icons.fullscreen }}</v-icon>
+                </v-btn>
+                <v-btn
+                v-if="url"
+                :href="url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mx-1 px-3 abcControls"
+                >
+                    <v-icon>{{ icons.openInNew }}</v-icon>
+                </v-btn>
+
+            </v-row>
+        </div>
+
     </v-card>
 </template>
 
@@ -65,7 +64,6 @@
 import { mdiArrowExpand, mdiPause, mdiPlay, mdiStop, mdiOpenInNew } from '@mdi/js';
 import store from '@/services/store.js';
 import ABCJS from 'abcjs';
-import eventBus from '@/eventBus'
 
 export default {
     name: 'AbcDisplay',
@@ -125,15 +123,13 @@ export default {
     mounted: async function () {
         const abcJsWrapperDiv = this.$el.childNodes[1];
         const svgDiv = abcJsWrapperDiv.firstChild;
-        // const midDiv = abcJsWrapperDiv.lastChild;
 
         this.abcVisual = ABCJS.renderAbc(svgDiv, this.abcText, { responsive: 'resize' })[0];
         this.$emit('abcRendered');
-
-        eventBus.$on("stopSynthPlayback", () => {
-            this.stopPlaying();
-            delete this.midiBuffer;
-        });
+    },
+    beforeDestroy: function() {
+        this.stopPlaying();
+        this.dropContext();
     },
     methods: {
         playButton: function() {
@@ -155,15 +151,9 @@ export default {
                 return;
             }
 
-            // Can create an AudioContext here because are inside the context of a button press
-            window.AudioContext = window.AudioContext ||
-                            window.webkitAudioContext ||
-                            navigator.mozAudioContext ||
-                            navigator.msAudioContext;
+            this.audioContext = new AudioContext();
 
-            let audioContext = new window.AudioContext();
-
-            audioContext.resume().then(() => {
+            this.audioContext.resume().then(() => {
                 // In theory the AC shouldn't start suspended because it is being initialized in a click handler, but iOS seems to anyway.
 
                 // This does a bare minimum so this object could be created in advance, or whenever convenient.
@@ -172,7 +162,7 @@ export default {
                 // midiBuffer.init preloads and caches all the notes needed. There may be significant network traffic here.
                 return this.midiBuffer.init({
                     visualObj: this.abcVisual,
-                    audioContext: audioContext,
+                    audioContext: this.audioContext,
                     millisecondsPerMeasure: this.abcVisual.millisecondsPerMeasure()
                 }).then(response => {
                     // midiBuffer.prime actually builds the output buffer.
@@ -192,10 +182,15 @@ export default {
             });
         },
         stopPlaying: function () {
-            this.paused = true;
             if (this.midiBuffer) {
                 this.midiBuffer.stop();
-                this.pause = false;
+                this.paused = true;
+            }
+        },
+        dropContext: function() {
+            if (this.audioContext) {
+                this.audioContext.close();
+                this.audioContext = null;
             }
         },
         goFullScreen: function () {
@@ -211,37 +206,38 @@ export default {
 </script>
 
 <style scoped>
-.abcTextView {
-    font-family: Courier, serif;
-    white-space: pre-wrap;
-    display: inline-block;
-}
+    .abcTextView {
+        font-family: Courier, serif;
+        white-space: pre-wrap;
+        display: inline-block;
+    }
 
-.FullScreenAbcDisplay {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: white;
-    overflow-y: scroll;
+    .FullScreenAbcDisplay {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: white;
+        overflow-y: scroll;
 
-    /* TODO z index flicker here isn't great */
-    z-index: 10;
-}
+        /* TODO z index flicker here isn't great */
+        z-index: 10;
+    }
 
-.FullScreenAbcDisplay > div {
-    min-height: 100%;
-}
+    .FullScreenAbcDisplay > div {
+        min-height: 100%;
+    }
 
-.abcControls {
-    min-width: 0 !important;
-}
+    .abcControls {
+        min-width: 0 !important;
+        color: var(--v-accent-darken4);
+    }
 
-.abcControlsColour {
-    color: var(--v-accent-darken4);
-}
+    .controls-wrapper {
+        margin-top: 1em;
+    }        
 
 </style>

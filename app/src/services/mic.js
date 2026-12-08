@@ -1,10 +1,10 @@
-import ffBackend from '@/services/backend.js';
-import store from './store';
+import ffBackend from "@/services/backend.js";
+import store from "./store";
 
 const AUDIO_CONSTRAINTS = {
     audio: {
         echoCancellation: false,
-    }
+    },
 };
 
 class MicService {
@@ -32,15 +32,20 @@ class MicService {
             this.finishOpening = resolve;
         });
 
-
         // This is the case on ios/chrome, when clicking links from within ios/slack (sometimes), etc.
-        if (!navigator || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            alert('Missing support for navigator.mediaDevices.getUserMedia');
-            throw 'Missing support for navigator.mediaDevices.getUserMedia';
+        if (
+            !navigator ||
+            !navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia
+        ) {
+            alert("Missing support for navigator.mediaDevices.getUserMedia");
+            throw "Missing support for navigator.mediaDevices.getUserMedia";
         }
 
         try {
-            this.micStream = await navigator.mediaDevices.getUserMedia(AUDIO_CONSTRAINTS);
+            this.micStream = await navigator.mediaDevices.getUserMedia(
+                AUDIO_CONSTRAINTS,
+            );
             // sampleRate = this.micStream.getTracks()[0].getSettings().sampleRate;
         } catch (e) {
             this.finishOpening();
@@ -73,11 +78,20 @@ class MicService {
 
         // Yes yes, ScriptProcessorNode is deprecated. But there isn't enough
         //  widespread support for anything else (e.g. AudioWorklet) to replace
-        //  it yet. But the cognoscente (rtoy) reckon it's not going anywhere 
+        //  it yet. But the cognoscente (rtoy) reckon it's not going anywhere
         //  anytime soon; https://github.com/WebAudio/web-audio-api/issues/2391.
-        this.micProcessor = this.audioCtx.createScriptProcessor(this.bufferSize, 1, 1);
-        this.micProcessor.onaudioprocess = function(audioProcessingEvent) {
-            let channelData = audioProcessingEvent.inputBuffer.getChannelData(0);
+
+        // TODO since 2021 AudioWorklet is widely supported
+        //  https://caniuse.com/?search=audio+worklet
+
+        this.micProcessor = this.audioCtx.createScriptProcessor(
+            this.bufferSize,
+            1,
+            1,
+        );
+        this.micProcessor.onaudioprocess = function (audioProcessingEvent) {
+            let channelData =
+                audioProcessingEvent.inputBuffer.getChannelData(0);
             // console.debug("audioProcessingEvent");
             ffBackend.feedSinglePCMWindow(channelData);
         };

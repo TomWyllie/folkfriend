@@ -157,10 +157,6 @@ export default {
             this.expandedIndex = [0];
         }
     },
-    beforeRouteLeave: function (to, from, next) {
-        eventBus.$emit('stopSynthPlayback');
-        next();
-    },
     methods: {
         descriptor: function (setting) {
             return utils.parseDisplayableDescription(setting);
