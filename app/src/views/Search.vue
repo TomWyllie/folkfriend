@@ -20,7 +20,7 @@
                 justify="center"
             >
                 <v-col
-                    class="mx-5 pt-8 pb-0"
+                    class="mx-5 pt-8 pb-0 text-search-input"
                     sm="6"
                     md="8"
                 >
@@ -160,5 +160,9 @@ export default {
 
 .noFlexGrow {
     flex-grow: 0;
+}
+
+.text-search-input {
+    max-width: 600px;
 }
 </style>

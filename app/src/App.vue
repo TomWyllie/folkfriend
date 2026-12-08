@@ -7,6 +7,7 @@
             <!-- By the way the @click="0" thing adds the ripple animation.
                   Guess otherwise vuetify thinks it's not clickable?
                   The 0 is insignificant I just needed any valid javascript-->
+            <!-- ^ TODO then these should be buttons, better accessibility -->
             <v-list dense>
                 <router-link to="/">
                     <v-list-item @click="0">
@@ -266,6 +267,11 @@ export default {
             store.state.indexLoaded = true;
         });
     },
+    watch: {
+        drawer(isOpen) {
+            document.documentElement.classList.toggle('dimmer', Boolean(isOpen));
+        },
+    },
     methods: {
         hamburgerBack() {
             router.back();
@@ -316,6 +322,12 @@ async function initSetup() {
         console.info('Loaded folkfriend backend version', version);
     });
     await ffBackend.setupTuneIndex();
+
+    if(process.env.NODE_ENV == "development") {
+        // No analytics in dev
+        return;
+    }
+
     await initAnalytics();
 }
 </script>
@@ -333,6 +345,11 @@ html, body {
     overscroll-behavior-y: contain;  
 }
 
+html {
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
 .viewContainerWrapper {
     display: block;
     max-width: min(90vh, 90vw);
@@ -341,4 +358,18 @@ html, body {
     margin-left: auto;
     margin-right: auto;
 }
+
+/* Need to dim background colour to match the dimmer, dimmer can't expand to
+    fill width because gutter cannot exceed size of html element. */
+html {
+    background-color: #ffff;
+    /* Need to match Vue's animation here. This is a hack. */
+    transition: background-color 300ms cubic-bezier(0.25, 0.8, 0.5, 1);
+}
+
+    html.dimmer {
+    background-color: rgba(33, 33, 33, 0.46);
+}
+
+
 </style>

@@ -8,7 +8,7 @@
         </h1>
         <AbcDisplay :abc="abc" />
     </v-container>
-    <v-container v-else-if="empty">
+    <v-container v-else-if="empty" class="viewContainerWrapper">
         <h1 class="my-2">
             Notes from audio
         </h1>

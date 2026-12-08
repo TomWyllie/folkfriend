@@ -17,7 +17,7 @@
             />
         </v-list>
     </v-container>
-    <v-container v-else>
+    <v-container v-else class="viewContainerWrapper">
         <h1 class="my-2">
             Results
         </h1>
