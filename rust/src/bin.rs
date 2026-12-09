@@ -1,10 +1,9 @@
-extern crate folkfriend;
+#![cfg(feature = "cli")]
 
 use clap::{App, Arg};
 use dirs;
 use folkfriend::FolkFriend;
 use image;
-use indicatif::{ProgressBar, ProgressStyle};
 use rayon::prelude::*;
 use reqwest;
 use std::fs;
@@ -13,6 +12,8 @@ use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
+
+#[allow(deprecated)]
 use wav;
 
 fn main() {
@@ -75,24 +76,27 @@ fn process_audio_files(ff: FolkFriend, input: String, with_transcription_query: 
     }
 
     let verbose: bool = { audio_file_paths.len() == 1 };
-    let mut progress: Option<ProgressBar> = None;
 
-    if audio_file_paths.len() > 1 {
-        let bar = ProgressBar::new(audio_file_paths.len() as u64);
-        bar.set_message("Processing audio files");
-        bar.set_style(ProgressStyle::default_bar().template(
-            "[{msg} {elapsed_precise}]  {wide_bar}  {pos}/{len}  [{per_sec}, ETA {eta_precise}]",
-        ));
-        progress = Some(bar);
-    }
+    //  TODO tqdm
+
+    // let mut progress: Option<ProgressBar> = None;
+
+    // if audio_file_paths.len() > 1 {
+    //     let bar = ProgressBar::new(audio_file_paths.len() as u64);
+    //     bar.set_message("Processing audio files");
+    //     bar.set_style(ProgressStyle::default_bar().template(
+    //         "[{msg} {elapsed_precise}]  {wide_bar}  {pos}/{len}  [{per_sec}, ETA {eta_precise}]",
+    //     ));
+    //     progress = Some(bar);
+    // }
 
     let skipped_files: Vec<String> = Vec::new();
     let skipped_files = Arc::new(Mutex::new(skipped_files));
 
     audio_file_paths.par_iter().for_each(|audio_file_path| {
-        if let Some(bar) = &progress {
-            bar.inc(1);
-        }
+        // if let Some(bar) = &progress {
+        //     bar.inc(1);
+        // }
 
         if !audio_file_path.ends_with(".wav") {
             skipped_files
@@ -114,8 +118,10 @@ fn process_audio_files(ff: FolkFriend, input: String, with_transcription_query: 
         // The FolkFriend struct is not set up for happy concurrency.
         //  To avoid the unecessary complication of mutex etc, we just
         //  bypass the higher level wrapper.
-        let mut fe = folkfriend::feature::FeatureExtractor::new(sample_rate).expect("Invalid sample rate");
-        let feature_decoder = folkfriend::decode::FeatureDecoder::new(sample_rate).expect("Invalid sample rate");
+        let mut fe =
+            folkfriend::feature::FeatureExtractor::new(sample_rate).expect("Invalid sample rate");
+        let feature_decoder =
+            folkfriend::decode::FeatureDecoder::new(sample_rate).expect("Invalid sample rate");
 
         fe.feed_signal(signal);
 
@@ -131,7 +137,9 @@ fn process_audio_files(ff: FolkFriend, input: String, with_transcription_query: 
         let lattice_path = feature_decoder
             .decode_lattice_path(&mut fe.features)
             .unwrap_or(folkfriend::decode::types::LatticePath::new());
-        let contour_string = feature_decoder.decode_contour(&lattice_path, &fe.features).unwrap_or("".to_string());
+        let contour_string = feature_decoder
+            .decode_contour(&lattice_path, &fe.features)
+            .unwrap_or("".to_string());
 
         if debug {
             if lattice_path.len() > 0 {
@@ -181,9 +189,9 @@ fn process_audio_files(ff: FolkFriend, input: String, with_transcription_query: 
         }
     });
 
-    if let Some(bar) = progress {
-        bar.finish();
-    }
+    // if let Some(bar) = progress {
+    //     bar.finish();
+    // }
 
     for skipped_file in skipped_files.lock().unwrap().iter() {
         eprintln!("{}", skipped_file);
@@ -194,6 +202,8 @@ fn process_audio_files(ff: FolkFriend, input: String, with_transcription_query: 
     // debug_features::save_contour_as_img(&contour, &"debug-b.png".to_string());
 }
 
+// TODO wavs
+#[allow(deprecated)]
 fn pcm_signal_from_wav(wav_file_path: &PathBuf) -> (Vec<f32>, u32) {
     let mut inp_file = File::open(Path::new(&wav_file_path)).unwrap();
     let (header, data) = wav::read(&mut inp_file).unwrap();
@@ -282,7 +292,10 @@ pub fn save_contour_as_img(contour: &folkfriend::decode::types::Contour, path: &
     imgbuf.save(path).unwrap();
 }
 
-pub fn save_lattice_path_as_img(lattice_path: &folkfriend::decode::types::LatticePath, path: &String) {
+pub fn save_lattice_path_as_img(
+    lattice_path: &folkfriend::decode::types::LatticePath,
+    path: &String,
+) {
     let imgx = lattice_path.len() as u32;
     let imgy = folkfriend::ff_config::MIDI_NUM;
     let mut imgbuf = image::ImageBuffer::new(imgx, imgy);

@@ -1,10 +1,10 @@
 use crate::feature::types::{Frame, InterpInds, Window};
 use crate::ff_config;
-use rustfft::{Fft, algorithm::Radix4, num_complex::Complex};
+use rustfft::{algorithm::Radix4, num_complex::Complex, Fft};
 
 pub fn modified_autocorrelation(
     window: Window,
-    window_function: &Window, 
+    window_function: &Window,
     fft: &Radix4<f32>,
     interp_inds: &InterpInds,
 ) -> Frame {
@@ -18,6 +18,7 @@ pub fn modified_autocorrelation(
     // Define empty buffer for use with this frame
     let mut buffer: [Complex<f32>; ff_config::SPEC_WINDOW_SIZE] =
         [Complex { re: 0.0, im: 0.0 }; ff_config::SPEC_WINDOW_SIZE];
+
     // =============================
     // === Apply window function ===
     // =============================

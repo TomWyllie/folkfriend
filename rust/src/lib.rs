@@ -6,12 +6,15 @@ pub mod index;
 pub mod query;
 
 use console_error_panic_hook;
-use js_sys;
 use serde_json::json;
 use std::convert::TryInto;
 use std::panic;
-use std::slice;
 use wasm_bindgen::prelude::*;
+
+// TODO move everything out of root lib.rs
+
+#[cfg(all(feature = "cli", target_family = "wasm"))]
+compile_error!("Cannot compile CLI for WASM, disable cli with --no-default-features");
 
 #[wasm_bindgen]
 extern "C" {
@@ -161,30 +164,9 @@ impl FolkFriendWASM {
         panic!("Cannot feed entire PCM signal from WebAssembly!");
     }
 
-    pub fn alloc_single_pcm_window(&mut self) -> *mut f32 {
-        // This function is not required in the non-WASM version of FolkFriend.
-        //  This is required for passing Float32Arrays (audio data) from
-        //   javascript into rust.
-        let mut buf: [f32; ff_config::SPEC_WINDOW_SIZE] = [0.; ff_config::SPEC_WINDOW_SIZE];
-
-        // This pointer will be given to JavaScript so that it can write
-        //  directly into WebAssembly's memory
-        let ptr = buf.as_mut_ptr();
-        // Take ownership of this memory block to prevent destruction
-        // See https://radu-matei.com/blog/practical-guide-to-wasm-memory/
-        std::mem::forget(buf);
-
-        return ptr;
-    }
-
-    pub fn get_allocated_pcm_window(&mut self, ptr: *mut f32) -> js_sys::Float32Array {
-        return unsafe {
-            js_sys::Float32Array::view(slice::from_raw_parts(ptr, ff_config::SPEC_WINDOW_SIZE))
-        };
-    }
-
-    pub fn feed_single_pcm_window(&mut self, ptr: *mut f32) {
-        let pcm_window = unsafe { slice::from_raw_parts(ptr, ff_config::SPEC_WINDOW_SIZE) };
+    pub fn feed_single_pcm_window(&mut self, pcm_window: &[f32]) {
+        // Note that wasm-bindgen generates glue to safely copy &[f32].
+        //  Previous pointer shenanigans unnecessary.
         self.ff
             .feed_single_pcm_window(pcm_window.try_into().unwrap());
     }

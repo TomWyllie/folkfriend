@@ -203,16 +203,10 @@ class FolkFriendWASMWrapper {
         }
     }
 
-    async feedSinglePCMWindow(PCMWindow) {
+    async feedSinglePCMWindow(PCMWindow /*: Float32Array */) {
         await this.loadedWASM;
         await this.loadedSampleRate;
-        const ptr = await this.folkfriendWASM.alloc_single_pcm_window();
-        const arr = await this.folkfriendWASM.get_allocated_pcm_window(ptr);
-
-        arr.set(PCMWindow);
-
-        await this.folkfriendWASM.feed_single_pcm_window(ptr);
-        // console.debug("feedSinglePCMWindow: complete");
+        await this.folkfriendWASM.feed_single_pcm_window(PCMWindow);
     }
 
     async flushPCMBuffer() {
