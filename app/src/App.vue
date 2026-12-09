@@ -373,8 +373,10 @@ html {
     transition: background-color 300ms cubic-bezier(0.25, 0.8, 0.5, 1);
 }
 
-html.dimmer {
-    background-color: rgba(33, 33, 33, 0.46);
+@media(width < 1264px) {
+    html.dimmer {
+        background-color: rgba(33, 33, 33, 0.46);
+    }
 }
 
 /* Used by fullscreen mode to temporarily disable scrolling */
