@@ -1,44 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+        <title>FolkFriend</title>
 
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>
-        FolkFriend
-    </title>
+        <!-- https://realfavicongenerator.net/ -->
+        <link
+            rel="apple-touch-icon"
+            sizes="180x180"
+            href="/img/apple-touch-icon.png"
+        />
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="/img/favicon-32x32.png"
+        />
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="16x16"
+            href="/img/favicon-16x16.png"
+        />
+        <link rel="manifest" href="/site.webmanifest" />
+        <link
+            rel="mask-icon"
+            href="/img/safari-pinned-tab.svg"
+            color="#055581"
+        />
+        <link rel="shortcut icon" href="/img/favicon.ico" />
+        <meta name="apple-mobile-web-app-title" content="FolkFriend" />
+        <meta name="application-name" content="FolkFriend" />
+        <meta name="msapplication-TileColor" content="#2b5797" />
+        <meta name="msapplication-config" content="/img/browserconfig.xml" />
+        <meta name="theme-color" content="#ffffff" />
 
-    <!-- https://realfavicongenerator.net/ is bloody amazing as always  -->
-    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
-    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#055581">
-    <link rel="shortcut icon" href="/img/favicon.ico">
-    <meta name="apple-mobile-web-app-title" content="FolkFriend">
-    <meta name="application-name" content="FolkFriend">
-    <meta name="msapplication-TileColor" content="#2b5797">
-    <meta name="msapplication-config" content="/img/browserconfig.xml">
-    <meta name="theme-color" content="#ffffff">
+        <script
+            src="https://donorbox.org/widget.js"
+            paypalExpress="false"
+        ></script>
+    </head>
 
-    <script src="https://donorbox.org/widget.js" paypalExpress="false"></script>
-
-    <!-- <script>
-        // Classic iOS being impossible to debug
-        window.onerror = function (message, filename, lineno, colno, error) {
-            alert(message + " in " + filename + ":" + lineno + "." + colno + ", " + error);
-        };
-    </script> -->
-</head>
-
-<body>
-    <noscript>
-        <strong>We're sorry but FolkFriend doesn't work properly without JavaScript enabled.
-            Please enable it to continue.</strong>
-    </noscript>
-    <div id="app"></div>
-    <!-- built files will be auto injected -->
-</body>
-
+    <body>
+        <!-- This is bad if you don't have JavaScript but the previous words here were terrible SEO -->
+        <noscript>
+            <strong
+                >Transcribe & identify tunes with FolkFriend. Automatic music
+                recognition for folk musicians and traditional tune
+                sessions.</strong
+            >
+        </noscript>
+        <div id="app"></div>
+        <!-- built files will be auto injected -->
+    </body>
 </html>
