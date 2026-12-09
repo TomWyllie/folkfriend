@@ -6,11 +6,7 @@
         >
             <span class="abcTextView mx-auto">{{ abcText }}</span>
         </v-container>
-        <div
-            :class="{ FullScreenAbcDisplay: fullscreen }"
-            class="abcSheetMusic"
-            @click="exitFullScreen"
-        >
+        <div class="abcSheetMusic">
             <!-- Render ABC sheet music here -->
             <div />
         </div>
@@ -40,7 +36,7 @@
                 </v-btn>
                 <v-btn
                     class="mx-1 px-3 abcControls"
-                    @click="goFullScreen"
+                    @click="loadFullScreen"
                 >
                     <v-icon>{{ icons.fullscreen }}</v-icon>
                 </v-btn>
@@ -64,6 +60,7 @@
 import { mdiArrowExpand, mdiPause, mdiPlay, mdiStop, mdiOpenInNew } from '@mdi/js';
 import store from '@/services/store.js';
 import ABCJS from 'abcjs';
+import eventBus from '@/eventBus.js';
 
 export default {
     name: 'AbcDisplay',
@@ -191,14 +188,12 @@ export default {
                 this.audioContext = null;
             }
         },
-        goFullScreen: function () {
-            this.$emit('abcGoFullScreen');
-            this.fullscreen = true;
+        loadFullScreen: function () {
+            eventBus.$emit('loadFullscreenScore', {
+                abcText: this.abcText
+            });
         },
-        exitFullScreen: function () {
-            this.$emit('abcExitFullScreen');
-            this.fullscreen = false;
-        },
+       
     },
 };
 </script>
@@ -208,25 +203,6 @@ export default {
         font-family: Courier, serif;
         white-space: pre-wrap;
         display: inline-block;
-    }
-
-    .FullScreenAbcDisplay {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background: white;
-        overflow-y: scroll;
-
-        /* TODO z index flicker here isn't great */
-        z-index: 10;
-    }
-
-    .FullScreenAbcDisplay > div {
-        min-height: 100%;
     }
 
     .abcControls {

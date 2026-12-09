@@ -163,6 +163,9 @@
         <v-main>
             <router-view />
         </v-main>
+
+        <!-- This needs to live at top level because of z-index context nesting -->
+        <fullscreen-score />
     </v-app>
 </template>
 
@@ -170,7 +173,7 @@
 <script>
 import { initializeApp } from 'firebase/app';
 import { getAnalytics } from 'firebase/analytics';
-
+import FullscreenScore from '@/components/FullscreenScore.vue';
 import ffBackend from '@/services/backend.js';
 import store from '@/services/store.js';
 import eventBus from '@/eventBus.js';
@@ -187,7 +190,6 @@ import {
     mdiMenu,
     mdiMicrophone,
     mdiMusicNote,
-    // mdiShareVariant,
 } from '@mdi/js';
 import utils from '@/js/utils.js';
 
@@ -202,6 +204,7 @@ export default {
             cancel: 'cancel',
         },
         hamburgerState: 'hamburger',
+        fullscreenScoreVisible: false,
         icons: {
             chevronLeft: mdiChevronLeft,
             cog: mdiCog,
@@ -214,9 +217,9 @@ export default {
             menu: mdiMenu,
             microphone: mdiMicrophone,
             musicNote: mdiMusicNote,
-            // shareVariant: mdiShareVariant,
         },
         isPWA: utils.checkStandalone(),
+        
     }),
     mounted: function () {
         initSetup().then();
@@ -294,6 +297,9 @@ export default {
             }
         },
     },
+    components: {
+        FullscreenScore,
+    }
 };
 
 async function initAnalytics() {
@@ -367,9 +373,13 @@ html {
     transition: background-color 300ms cubic-bezier(0.25, 0.8, 0.5, 1);
 }
 
-    html.dimmer {
+html.dimmer {
     background-color: rgba(33, 33, 33, 0.46);
 }
 
+/* Used by fullscreen mode to temporarily disable scrolling */
+html.no-scroll {
+    overflow-y: hidden !important;
+}
 
 </style>

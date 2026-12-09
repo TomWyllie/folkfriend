@@ -36,13 +36,12 @@
         </v-card>
         <v-card class="pa-5 my-2">
             <h1>Feedback</h1>
-            FolkFriend has been a five-year project by a single developer. 
+            FolkFriend is an open source project. 
             Please send any bugs reports, feature requests, or general feedback, 
-            to <a
-                class="feedbackEmail"
-                href="mailto:feedback@folkfriend.app"
-            >feedback@folkfriend.app</a>.
+            to <a href="mailto:feedback@folkfriend.app"
+            >feedback@folkfriend.app</a>, or if you are comfortable doing so create an issue directly in the <a href="https://github.com/TomWyllie/folkfriend">repository</a>.
         </v-card>
+        
         <p class="AppInfo">
             Folkfriend app version: {{ frontendVersion }}<br>Folkfriend library version:
             {{ backendVersion }}<br>© {{ year }} Tom Wyllie. All Rights Reserved.
@@ -73,9 +72,6 @@ export default {
             iosShare: mdiExportVariant,
             iosAddToHomeScreen: mdiPlusBoxOutline,
             checkCircle: mdiCheckCircleOutline,
-            // TODO these haven't been added yet
-            // mdiInstallDesktop: mdiInstallDesktop,
-            // mdiInstallMobile: mdiInstallMobile,
             cellphoneArrowDown: mdiCellphoneArrowDown,
             dotsVertical: mdiDotsVertical,
         },
@@ -104,9 +100,9 @@ export default {
 </script>
 
 <style scoped>
-.feedbackEmail {
+a {
     font-weight: bold;
-    color: --var(--v-primary-base);
+    color: var(--v-primary-base);
 }
 
 .v-card {

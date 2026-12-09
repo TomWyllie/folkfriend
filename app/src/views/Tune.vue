@@ -23,9 +23,11 @@
             </v-chip>
         </v-container>
 
-        <v-expansion-panels ref="expansionPanels" v-model="expandedIndex" :class="{ abcFullScreen: abcFullScreen }"
+        <v-expansion-panels 
+            ref="expansionPanels" 
+            v-model="expandedIndex"
             multiple>
-            <v-expansion-panel v-for="settingData in settings" :key="settingData.setting_id" class="expansionPanel"
+        <v-expansion-panel v-for="settingData in settings" :key="settingData.setting_id" class="expansionPanel"
                 :setting="settingData">
                 <v-expansion-panel-header>
                     <h3 class="descriptor font-weight-medium">
@@ -45,9 +47,7 @@
                         :abc="settingData.abc"
                         :mode="settingData.mode"
                         :meter="settingData.meter"
-                        :url="`${sourceTheSession}#setting${settingData.setting_id}`"
-                        @abcGoFullScreen="abcGoFullScreen"
-                        @abcExitFullScreen="abcExitFullScreen" />
+                        :url="`${sourceTheSession}#setting${settingData.setting_id}`" />
                 </v-expansion-panel-content>
             </v-expansion-panel>
         </v-expansion-panels>
@@ -94,7 +94,6 @@ export default {
             settings: null,
             name: null,
             displayableAliases: [],
-            abcFullScreen: false,
 
             expandedIndex: [],
 
@@ -162,12 +161,6 @@ export default {
         descriptor: function (setting) {
             return utils.parseDisplayableDescription(setting);
         },
-        abcGoFullScreen: function () {
-            this.abcFullScreen = true;
-        },
-        abcExitFullScreen: function () {
-            this.abcFullScreen = false;
-        },
         scrollIntoView: function () {
             // If it's a couple of tunes down then help the user by scrolling
             //  the setting into view.
@@ -191,10 +184,6 @@ export default {
 .descriptor::first-letter {
     text-transform: uppercase;
     display: inline-block;
-}
-
-.abcFullScreen {
-    z-index: 8;
 }
 
 h1 {
