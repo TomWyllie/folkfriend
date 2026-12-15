@@ -1,17 +1,19 @@
 #![cfg(feature = "cli")]
 
+use folkfriend::FolkFriend;
+
 use clap::{App, Arg};
 use dirs;
-use folkfriend::FolkFriend;
 use image;
 use rayon::prelude::*;
 use reqwest;
-use std::fs;
-use std::fs::File;
-use std::io::{BufRead, BufReader};
-use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::{
+    fs::{self, File},
+    io::{BufRead, BufReader},
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex},
+    time::Instant,
+};
 
 #[allow(deprecated)]
 use wav;
@@ -77,26 +79,17 @@ fn process_audio_files(ff: FolkFriend, input: String, with_transcription_query: 
 
     let verbose: bool = { audio_file_paths.len() == 1 };
 
-    //  TODO tqdm
+    let ds_size = audio_file_paths.len();
+    let pbar = tqdm::pbar(Some(ds_size))
+        .smoothing(0.01)
+        .desc(Some("Processing dataset"));
+    let pbar = Arc::new(Mutex::new(pbar));
 
-    // let mut progress: Option<ProgressBar> = None;
-
-    // if audio_file_paths.len() > 1 {
-    //     let bar = ProgressBar::new(audio_file_paths.len() as u64);
-    //     bar.set_message("Processing audio files");
-    //     bar.set_style(ProgressStyle::default_bar().template(
-    //         "[{msg} {elapsed_precise}]  {wide_bar}  {pos}/{len}  [{per_sec}, ETA {eta_precise}]",
-    //     ));
-    //     progress = Some(bar);
-    // }
-
-    let skipped_files: Vec<String> = Vec::new();
-    let skipped_files = Arc::new(Mutex::new(skipped_files));
+    let skipped_files = Arc::new(Mutex::new(vec![]));
 
     audio_file_paths.par_iter().for_each(|audio_file_path| {
-        // if let Some(bar) = &progress {
-        //     bar.inc(1);
-        // }
+        // TODO move pbar increment to end once control flow is nicer
+        pbar.lock().unwrap().update(1).unwrap();
 
         if !audio_file_path.ends_with(".wav") {
             skipped_files
@@ -105,21 +98,31 @@ fn process_audio_files(ff: FolkFriend, input: String, with_transcription_query: 
                 .push(format!("Skipped non .wav file `{}`", audio_file_path));
             return;
         }
-        let wav_path;
-        if input_is_csv {
-            let csv_dir = Path::new(&input).parent().unwrap();
-            wav_path = csv_dir.join(Path::new(&audio_file_path));
-        } else {
-            wav_path = Path::new(&audio_file_path).to_path_buf();
-        }
-        let base_debug_path = wav_path.as_path().display().to_string().replace(".wav", "");
+
+        let wav_path = match input_is_csv {
+            true => Path::new(&input)
+                .parent()
+                .unwrap()
+                .join(Path::new(&audio_file_path)),
+            false => Path::new(&audio_file_path).to_path_buf(),
+        };
+
+        let base_debug_path = wav_path //
+            .as_path()
+            .display()
+            .to_string()
+            .replace(".wav", "");
 
         let (signal, sample_rate) = pcm_signal_from_wav(&wav_path);
+
         // The FolkFriend struct is not set up for happy concurrency.
         //  To avoid the unecessary complication of mutex etc, we just
         //  bypass the higher level wrapper.
+        //  TODO WTF does this comment even mean ^
+
         let mut fe =
             folkfriend::feature::FeatureExtractor::new(sample_rate).expect("Invalid sample rate");
+
         let feature_decoder =
             folkfriend::decode::FeatureDecoder::new(sample_rate).expect("Invalid sample rate");
 
